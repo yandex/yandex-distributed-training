@@ -1,0 +1,290 @@
+base_dir:
+  cluster: ...
+  path: //some/path/to/output
+seed: 42
+checkpoint:
+  type: MLProxy
+  initial_model_path:
+    cluster: ...
+    path: //some/path/to/Qwen4-35B-a3b-text
+  initial_load_from_hf: true
+  initial_load_strict: true
+  freq: null
+  adaptive: false
+  save_last_step: false
+  model_save_freq: null
+  model_save_last_step: false
+  async_mode: disabled
+  save_first_step: false
+  path: /some/path/to/checkpoints
+profiling: null
+memory_snapshot: null
+metrics:
+  loggers:
+  - type: stdout
+  model_metrics_freq: 101
+  flush_freq: 5
+model:
+  type: LM
+  base:
+    type: Qwen3.8
+    transformer:
+      full_attention_block:
+        attention:
+          n_heads: 16
+          n_kv_heads: 2
+          head_dim: 256
+          indexer:
+            index_head_dim: 128
+            n_index_heads: 4
+            top_k: 512
+            dim: 2048
+            initialization:
+              output_std: 0.0022360679774997894
+            qk_norm:
+              eps: 1.0e-06
+              dim: 128
+              zero_centered: true
+              type: RMSNorm
+            pooler:
+              ratio: 4
+            rope:
+              dim: 128
+              theta: 10000000
+              partial_rotary_factor: 0.5
+              mrope_section:
+              - 11
+              - 11
+              - 10
+              mrope_interleaved: true
+              type: MRoPE
+          dim: 2048
+          bias: false
+          output_bias: false
+          initialization:
+            output_std: 0.0022360679774997894
+          gated: true
+          qk_norm:
+            eps: 1.0e-06
+            dim: 256
+            zero_centered: true
+            type: RMSNorm
+          rope:
+            dim: 256
+            theta: 10000000
+            partial_rotary_factor: 0.25
+            mrope_section:
+            - 11
+            - 11
+            - 10
+            mrope_interleaved: true
+            type: MRoPE
+        feed_forward:
+          experts:
+            hidden_dim: 512
+            dim: 2048
+            num_experts: 256
+            top_k: 8
+            initialization:
+              output_std: 0.0022360679774997894
+          shared_expert:
+            hidden_dim: 512
+            dim: 2048
+            initialization:
+              output_std: 0.0022360679774997894
+          dim: 2048
+          initialization:
+            output_std: 0.0022360679774997894
+          num_experts: 256
+          top_k: 8
+        dim: 2048
+        bias: false
+        initialization:
+          output_std: 0.0022360679774997894
+        residual:
+          low_rank_dim: 256
+          type: Gated
+        num_experts: 256
+        top_k: 8
+        z_loss: null
+      linear_attention_block:
+        attention:
+          o_norm:
+            eps: 1.0e-06
+            dim: 128
+          dim: 2048
+          bias: false
+          output_bias: false
+          initialization:
+            output_std: 0.0022360679774997894
+          num_v_heads: 32
+          num_k_heads: 16
+          head_k_dim: 128
+          head_v_dim: 128
+          conv_kernel_size: 4
+        feed_forward:
+          experts:
+            hidden_dim: 512
+            dim: 2048
+            num_experts: 256
+            top_k: 8
+            initialization:
+              output_std: 0.0022360679774997894
+          shared_expert:
+            hidden_dim: 512
+            dim: 2048
+            initialization:
+              output_std: 0.0022360679774997894
+          dim: 2048
+          initialization:
+            output_std: 0.0022360679774997894
+          num_experts: 256
+          top_k: 8
+        dim: 2048
+        bias: false
+        initialization:
+          output_std: 0.0022360679774997894
+        residual:
+          low_rank_dim: 256
+          type: Gated
+        engram:
+          hidden_size: 2048
+          vocab_size: 248320
+          num_branches: 4
+          hidden_states_norm:
+            eps: 1.0e-06
+            dim: 2048
+            zero_centered: true
+            num_branches: 4
+          key_norm:
+            eps: 1.0e-06
+            dim: 2048
+            zero_centered: true
+            num_branches: 4
+          initialization:
+            output_std: 0.0022360679774997894
+          n_gram_embedding:
+            num_embeddings: 248320
+            embedding_dim: 2048
+            n_grams: 3
+            k_hashes: 8
+            ngram_vocab_size_base: 10000000
+            make_ngram_vocab_size_divisible_by: 512
+            eos_token_id: 248044
+            split_ngram_parts: 128
+            backend: torch
+          backend: torch
+          output_norm:
+            eps: 1.0e-06
+            dim: 2048
+            zero_centered: true
+            num_branches: 4
+          type: QwenEngram
+        num_experts: 256
+        top_k: 8
+        z_loss: null
+      dim: 2048
+      num_token_embeddings: 248320
+      num_layers: 40
+      engram_layers:
+      - 1
+      load_balancing_loss:
+        coef: 0.001
+      full_attention_layers:
+      - 3
+      - 7
+      - 11
+      - 15
+      - 19
+      - 23
+      - 27
+      - 31
+      - 35
+      - 39
+      residual:
+        low_rank_dim: 256
+    dim: 2048
+    num_token_embeddings: 248320
+    eos_token_id: 248044
+    bos_token_id: 248044
+    max_position_embeddings: 1048576
+  loss:
+    type: AutoChunkedFusedCrossEntropyLoss
+optimizations:
+  parallelism:
+    dp_workers: 16
+    fsdp:
+      type: YaFSDP
+      yccl: true
+      mp_policy:
+        param_dtype: bfloat16
+        reduce_dtype: bfloat16
+      reshard_after_forward: true
+      yccl_all_gather_stages: 4
+      yccl_all_gather_send_stages: 4
+    world_size: 32
+    ep: null
+    cp:
+      degree: 2
+      gdn_cp_impl: fla
+      gqsa_cp_impl: a2a
+  activation_checkpointing: {}
+  sdpa_impl: flash-3
+  permute_impl: transformer-engine
+  fp8: null
+  compile:
+    recompile_limit: 100
+    loss:
+      enable: true
+    base:
+      transformer:
+        block:
+          enable: true
+          residual:
+            enable: true
+          attention:
+            rope:
+              enable: true
+            qk_norm:
+              enable: true
+            sigmoid_gate:
+              enable: true
+        final_residual:
+          enable: true
+  gdn_impl: fla
+  sparse_sdpa_impl: cute
+  indexer_impl: cute
+  indexer_topk_impl: cute
+training:
+  num_steps: 100
+  gradient_accumulation_steps: 1
+  optimizer:
+    type: AdamW
+    lr: 0.00013
+    weight_decay: 0.1
+    betas:
+    - 0.9
+    - 0.95
+  lr_scheduler:
+    warmup_steps: 5
+    warmup_ratio: null
+  dataloader:
+    type: PreTokenized
+    dataset:
+      sources_with_weights:
+      - source:
+          cluster: ...
+          path: //some/path/to/swe-rebench-openhands-64k
+        weight: 1.0
+      reader:
+        type: YTReader
+        chunk_size: 4
+    batcher:
+      type: ByNumberOfSamples
+      number_of_samples: 1
+    pad_batch_to: 65536
+    num_workers_per_mapper: 1
+    offload: true
+comm:
+  init_timeout_seconds: 3600
+  train_timeout_seconds: 3600

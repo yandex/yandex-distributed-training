@@ -52,6 +52,26 @@ Each framework's result is its best observed median throughput over steps
 1–100. Megatron uses the Bridge iteration timer. TorchTitan and YDT use
 the slowest rank's step time.
 
+## Long-context training on 32 H100 GPUs
+
+We trained Qwen3.5-35B-A3B and Qwen4-35B-A3B with BF16, YaFSDP, YCCL and
+AdamW. Each step processed 32,768 tokens per GPU. CP is the context
+parallelism degree.
+
+Each result links to its training configuration and reports median
+**tokens/s/GPU** over steps 1–100, using the slowest rank at each step.
+
+| Context | CP | Qwen3.5 FLA | Qwen4 Ulysses | Qwen4 Prefix (our implementation) |
+|:---|---:|---:|---:|---:|
+| 64K | 2 | [7,095](benches/long-context/YDT_Qwen3.5-35B-A3B_32xH100_ctx-64K_CP2_FLA_7095TPS.yaml) | [7,229](benches/long-context/YDT_Qwen4-35B-A3B_32xH100_ctx-64K_CP2_Ulysses_7229TPS.yaml) | **[7,265](benches/long-context/YDT_Qwen4-35B-A3B_32xH100_ctx-64K_CP2_Prefix_7265TPS.yaml)** |
+| 128K | 4 | [5,328](benches/long-context/YDT_Qwen3.5-35B-A3B_32xH100_ctx-128K_CP4_FLA_5328TPS.yaml) | [6,253](benches/long-context/YDT_Qwen4-35B-A3B_32xH100_ctx-128K_CP4_Ulysses_6253TPS.yaml) | **[6,956](benches/long-context/YDT_Qwen4-35B-A3B_32xH100_ctx-128K_CP4_Prefix_6956TPS.yaml)** |
+| 256K | 8 | [3,613](benches/long-context/YDT_Qwen3.5-35B-A3B_32xH100_ctx-256K_CP8_FLA_3613TPS.yaml) | [4,761](benches/long-context/YDT_Qwen4-35B-A3B_32xH100_ctx-256K_CP8_Ulysses_4761TPS.yaml) | **[6,510](benches/long-context/YDT_Qwen4-35B-A3B_32xH100_ctx-256K_CP8_Prefix_6510TPS.yaml)** |
+
+Each row uses the same [SWE-rebench OpenHands](https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories)
+input windows. Compare the two Qwen4 columns to isolate the effect of the
+sparse attention exchange. Prefix uses prefix all-to-all (`gqsa_cp_impl: a2a`).
+The Qwen4 configurations use the model type `Qwen3.8` and load Qwen4 weights.
+
 ## License and contributions
 
 YDT is licensed under the [Apache License, Version 2.0](LICENSE).
