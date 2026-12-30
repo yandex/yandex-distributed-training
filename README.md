@@ -1,5 +1,7 @@
 # Yandex Distributed Training
 
+**We’ll publish the technical report in January after the holidays.**
+
 Yandex Distributed Training (YDT) is a PyTorch framework for distributed
 training of language and vision-language models. The core library
 (`ydt-core`) provides the `ydt-lm` and `ydt-vlm` training commands.
