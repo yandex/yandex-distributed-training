@@ -1,0 +1,110 @@
+base_dir:
+  cluster: ...
+  path: //some/path/to/output
+seed: 42
+checkpoint:
+  type: MLProxy
+  initial_model_path:
+    cluster: ...
+    path: //some/path/to/Qwen3.5-397B-a17b-text
+  initial_load_from_hf: true
+  initial_load_strict: true
+  freq: null
+  adaptive: false
+  save_last_step: false
+  model_save_freq: null
+  model_save_last_step: false
+  async_mode: disabled
+  save_first_step: false
+  path: /some/path/to/checkpoints
+profiling: null
+memory_snapshot: null
+metrics:
+  loggers:
+  - type: stdout
+  model_metrics_freq: 41
+  flush_freq: 5
+model:
+  type: LM
+  base:
+    type: Qwen3.5-MoE-397B-A17B
+  loss:
+    type: AutoChunkedFusedCrossEntropyLoss
+optimizations:
+  parallelism:
+    dp_workers: 64
+    fsdp:
+      type: YaFSDP
+      yccl: true
+      mp_policy:
+        param_dtype: bfloat16
+        reduce_dtype: bfloat16
+      reshard_after_forward: true
+      yccl_all_gather_stages: 8
+      yccl_all_gather_send_stages: 4
+    world_size: 64
+    ep:
+      degree: 4
+      token_drop_capacity_factor: null
+      ep_impl:
+        type: all_gather
+        async_op: true
+  activation_checkpointing:
+    skip_last_n_blocks: 0
+  sdpa_impl: flash-4
+  permute_impl: transformer-engine
+  fp8: null
+  compile:
+    recompile_limit: 100
+    loss:
+      enable: true
+    base:
+      transformer:
+        block:
+          pre_attn_norm:
+            enable: true
+          attention:
+            rope:
+              enable: true
+            qk_norm:
+              enable: true
+            sigmoid_gate:
+              enable: true
+          pre_ffn_norm:
+            enable: true
+        norm:
+          enable: true
+  gdn_impl: flash_qla
+training:
+  num_steps: 100
+  gradient_accumulation_steps: 1
+  optimizer:
+    type: AdamW
+    lr: 0.00013
+    weight_decay: 0.1
+    betas:
+    - 0.9
+    - 0.95
+  lr_scheduler:
+    warmup_steps: 5
+    warmup_ratio: null
+  dataloader:
+    type: PreTokenized
+    dataset:
+      sources_with_weights:
+      - source:
+          cluster: ...
+          path: //some/path/to/fineweb-edu-8k
+        weight: 1.0
+      reader:
+        type: YTReader
+        chunk_size: 32
+    batcher:
+      type: ByNumberOfSamples
+      number_of_samples: 2
+    pad_batch_to: 16384
+    num_workers_per_mapper: 1
+    offload: true
+comm:
+  init_timeout_seconds: 3600
+  train_timeout_seconds: 720

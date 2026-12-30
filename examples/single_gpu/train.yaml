@@ -1,0 +1,46 @@
+base_dir: output
+seed: 42
+checkpoint: null
+profiling: null
+memory_snapshot: null
+metrics:
+  loggers: [{type: stdout}]
+  model_metrics_freq: 1
+  flush_freq: 1
+model:
+  type: LM
+  base:
+    type: Qwen3.5-MoE-debug
+  loss:
+    type: AutoChunkedFusedCrossEntropyLoss
+optimizations:
+  parallelism:
+    dp_workers: 1
+    world_size: 1
+    fsdp: null
+  amp: {dtype: bfloat16}
+  activation_checkpointing: {}
+  sdpa_impl: flash-4
+  permute_impl: transformer-engine-index
+  fp8: null
+  gdn_impl: fla
+training:
+  num_steps: 5
+  gradient_accumulation_steps: 1
+  optimizer:
+    type: AdamW
+    lr: 0.00013
+    weight_decay: 0.1
+    betas: [0.9, 0.95]
+  lr_scheduler: {warmup_steps: 2, warmup_ratio: null}
+  dataloader:
+    type: PreTokenized
+    dataset:
+      sources_with_weights:
+        - source: {file: samples.jsonl}
+          weight: 1.0
+    batcher: {type: ByNumberOfSamples, number_of_samples: 1}
+    pad_batch_to: 1024
+    num_workers_per_mapper: 1
+    worker_method: thread
+    offload: false

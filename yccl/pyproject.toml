@@ -1,0 +1,16 @@
+[project]
+name = "yccl"
+version = "0.1"
+description = "A GPU collective communication library that doesn't get in the way of your compute kernels"
+license = "Apache-2.0"
+readme = "README.md"
+dependencies = ["torch"]
+
+[tool.setuptools]
+# Put the package root on sys.path for editable installs from the YDT workspace.
+package-dir = { "" = "." }
+packages = ["yccl"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"

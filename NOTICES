@@ -1,0 +1,149 @@
+-------------------------------------------------------------------------------
+Export control notice
+-------------------------------------------------------------------------------
+
+It is necessary to comply with the applicable export control laws and
+regulations. We declare that we comply with the applicable export control laws
+and regulations for the published software, and we expect the users of the
+software and the contributors to it to be compliant with them as well.
+
+-------------------------------------------------------------------------------
+Third-party software
+-------------------------------------------------------------------------------
+
+YDT includes code adapted from the following projects. The original copyright
+notices and license terms apply to the respective portions of the code.
+
+Apache License 2.0
+==================
+
+QuACK and Sonic-MoE (GPU kernels and runtime)
+    https://github.com/Dao-AILab/quack
+    https://github.com/Dao-AILab/sonic-moe
+    See core/ydt_core/experimental/sonic_moe/_backend/licenses/NOTICE.md
+    for the original sources and modifications. The full Apache License
+    is in the same directory in QuACK-LICENSE.
+
+Transformers (rotary embeddings)
+    https://github.com/huggingface/transformers
+    Copyright 2025 The Qwen Team and The HuggingFace Inc. team. All rights reserved.
+
+Unsloth (SwiGLU launch settings)
+    https://github.com/unslothai/unsloth
+    Copyright 2023-present Daniel Han-Chen & the Unsloth team. All rights reserved.
+
+Nanotron (timers)
+    https://github.com/huggingface/nanotron
+
+AliceAI-Foundation-80B-A3B-Base (model configuration)
+    https://huggingface.co/yandex/AliceAI-Foundation-80B-A3B-Base
+
+verl (sequence length balancing in ydt-rl)
+    https://github.com/verl-project/verl
+    Copyright 2023-2024 Bytedance Ltd. and/or its affiliates
+
+BSD 3-Clause License
+====================
+
+TorchTitan (training, distributed execution, checkpointing and profiling)
+    https://github.com/pytorch/torchtitan
+    (c) Meta Platforms, Inc. and affiliates.
+
+TorchTune (tokenizers)
+    https://github.com/pytorch/torchtune
+    Copyright 2024 Meta
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,this list
+of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this
+list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may
+be used to endorse or promote products derived from this software without specific
+prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+NVIDIA Megatron-LM (HybridEP)
+    https://github.com/NVIDIA/Megatron-LM
+
+Copyright (c) 2019-2025, NVIDIA CORPORATION. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+ * Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+ * Neither the name of NVIDIA CORPORATION nor the names of its
+   contributors may be used to endorse or promote products derived
+   from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS ``AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+MIT License
+===========
+
+Flash Linear Attention (attention residuals and KDA)
+    https://github.com/fla-org/flash-linear-attention
+    Copyright (c) 2023-2026 Songlin Yang, Yu Zhang, Zhiyuan Li
+
+DeepEP (HybridEP)
+    https://github.com/deepseek-ai/DeepEP
+    Copyright (c) 2025 DeepSeek
+
+DeepGEMM (numerical comparison)
+    https://github.com/deepseek-ai/DeepGEMM
+    Copyright (c) 2025 DeepSeek
+
+TileKernels (Engram and mHC kernels)
+    https://github.com/deepseek-ai/TileKernels
+    Copyright (c) 2026 DeepSeek
+
+Triton (autotuner)
+    https://github.com/triton-lang/triton
+    Copyright 2018-2020 Philippe Tillet
+    Copyright 2020-2022 OpenAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

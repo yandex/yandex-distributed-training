@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PPSchedule",
+  "description": "Schema for a saved pipeline-parallel schedule JSON file.",
+  "type": "object",
+  "required": [
+    "format_version",
+    "rank_plans",
+    "n_microbatches",
+    "n_chunks",
+    "name",
+    "enable_free_events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format_version": {
+      "type": "integer",
+      "const": 4
+    },
+    "rank_plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "steps",
+          "local_module_ids",
+          "fsdp"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "title": "PPScheduleTask",
+              "description": "Schema for a single pipeline-parallel schedule task.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "task_type",
+                    "type",
+                    "stage_id",
+                    "micro_batch_idx",
+                    "op_name",
+                    "gpu_time"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "task_type": {
+                      "type": "string",
+                      "const": "model"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "FORWARD",
+                        "BACKWARD",
+                        "GRAD_W",
+                        "FORWARD_NO_GRAD"
+                      ]
+                    },
+                    "stage_id": {
+                      "type": "string"
+                    },
+                    "micro_batch_idx": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "op_name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "gpu_time": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "allocated_bytes": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "persistent_bytes": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "transient_bytes": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "drop_grads": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "task_type",
+                    "type",
+                    "fsdp_group_id",
+                    "tensor_ids",
+                    "gpu_time"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "task_type": {
+                      "type": "string",
+                      "const": "fsdp"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "UNSHARD",
+                        "RESHARD",
+                        "REDUCE"
+                      ]
+                    },
+                    "fsdp_group_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tensor_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "prefixItems": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "gpu_time": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "task_type",
+                    "type",
+                    "local_rank",
+                    "peer_rank"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "task_type": {
+                      "type": "string",
+                      "const": "p2p"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "SEND",
+                        "RECV",
+                        "SEND_RECV",
+                        "YCCL_SEND",
+                        "YCCL_RECV",
+                        "YCCL_SEND_RECV"
+                      ]
+                    },
+                    "send_tensors": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "prefixItems": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "recv_tensors": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "prefixItems": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "local_rank": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "peer_rank": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "gpu_time": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "task_type",
+                    "type",
+                    "tensors_to_drop"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "task_type": {
+                      "type": "string",
+                      "const": "drop_tensor"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "DROP_TENSOR"
+                      ]
+                    },
+                    "tensors_to_drop": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "prefixItems": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          }
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "task_type",
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "task_type": {
+                      "type": "string",
+                      "const": "optimizer"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "OPTIMIZER_STEP"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "local_module_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "fsdp": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "groups",
+                  "data_buffer_sizes",
+                  "grad_buffer_sizes"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "groups": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.+$": {
+                        "type": "object",
+                        "required": [
+                          "module_ids",
+                          "data_buffer_id",
+                          "grad_buffer_id",
+                          "mesh"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "module_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "minItems": 1,
+                            "uniqueItems": true
+                          },
+                          "data_buffer_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1
+                          },
+                          "grad_buffer_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1
+                          },
+                          "mesh": {
+                            "type": "string",
+                            "enum": [
+                              "default",
+                              "world"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  },
+                  "data_buffer_sizes": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.+$": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "grad_buffer_sizes": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.+$": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "n_microbatches": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "n_chunks": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "builder_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "enable_free_events": {
+      "type": "boolean"
+    }
+  }
+}

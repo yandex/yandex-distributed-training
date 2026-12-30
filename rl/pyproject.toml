@@ -1,0 +1,67 @@
+# Package ######################################################################
+
+[project]
+name = "ydt-rl"
+version = "0.0.1"
+description = "YDT actor and reference policies for reinforcement learning."
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flash-attn",
+    "liger-kernel",
+    "numpy",
+    "ydt-core",
+    "safetensors",
+    "torch",
+]
+
+[project.optional-dependencies]
+default = ["ydt-core[default]"]
+
+[dependency-groups]
+build = ["torch"]
+dev = ["codespell", "mypy", "ruff", "torchfix"]
+test = ["pytest", "pytest-xdist"]
+
+[tool.uv]
+default-groups = ["dev", "test"]
+
+[tool.uv.sources]
+ydt-core = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+# Linter tools #################################################################
+
+[tool.ruff]
+# Extend the `pyproject.toml` file in the parent directory...
+extend = "../pyproject.toml"
+line-length = 110
+
+[tool.ruff.lint]
+# Tensor ranks and small shape constants are clearer as literals here.
+extend-ignore = ["PLR2004"]
+
+[tool.mypy]
+plugins = ["../core/mypy/torch_forward_signature.py"]
+untyped_calls_exclude = ["torch._tensor.Tensor.backward"]
+files = ["ydt_rl", "tests"]
+strict = true
+allow_redefinition = true
+local_partial_types = true
+
+[tool.codespell]
+ignore-regex = 'recipies/[A-Za-z0-9_./-]+'
+
+[tool.pytest]
+testpaths = ["tests"]
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers"]
+markers = ["gpu"]

@@ -1,0 +1,108 @@
+[project]
+name = "ydt-core"
+version = "0.2.0"
+description = "Core library for distributed training."
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "attrs",
+    "beartype",
+    "cattrs",
+    "cuda-bindings>=13.1.1,<14",
+    "datasets",
+    "deep_gemm",
+    "einops",
+    "flash-attn",
+    "flashinfer-python>=0.6.9",
+    "jaxtyping",
+    "ninja",
+    "numpy",
+    "opencv-python-headless",
+    "apache-tvm-ffi",
+    "nvidia-cudnn-frontend>=1.32.3",
+    "nvidia-cutlass-dsl[cu13]==4.8.0",
+    "flash-attn-4",
+    "flash-attn-3",
+    "flash-linear-attention>=0.6.0",
+    "transformers>=5.16.0",
+    "pyyaml",
+    "py-spy>=0.4.2",
+    "renderers>=0.1.11",
+    "safetensors",
+    "sentencepiece==0.2.1",
+    "sonic-moe",
+    "tensorboard",
+    "tiktoken[blobfile]",
+    "tokenizers",
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+    "torchdata",
+    "transformer-engine",
+    "triton==3.7.1",
+    "typing-extensions",
+    "tyro>=0.9.35,<1.0.0",
+    "ya-fsdp",
+    "yccl",
+    "quack-kernels",
+    "ytsaurus-client==0.13.55",
+    "ytsaurus-yson==0.4.10",
+]
+
+[project.optional-dependencies]
+fake-fsdp = ["fake-fsdp"]
+adan = ["adan"]
+deep-ep = ["deep-ep==1.2.1+d28bd67"]
+deepseek-kernels = ["tilelang"]
+flash-qla = ["flash-qla"]
+liger-kernel = ["liger-kernel"]
+quartet2 = ["quartet2"]
+wandb = ["wandb==0.30.0"]  # 0.31's cwevals dependency crashes mypy 1.16.1.
+default = [
+    "ydt-core[adan]",
+    "ydt-core[deep-ep]",
+    "ydt-core[flash-qla]",
+    "ydt-core[liger-kernel]",
+    "ydt-core[quartet2]",
+]
+test = ["nvidia-ml-py", "pytest"]
+
+[project.scripts]
+ydt-lm = "ydt_core.cli.lm:main"
+ydt-vlm = "ydt_core.cli.vlm:main"
+
+[tool.uv.sources]
+adan = { git = "https://github.com/sail-sg/Adan", rev = "2c65beaf400775753b155da4082c3819fea689b9" }
+liger-kernel = { git = "https://github.com/linkedin/Liger-Kernel.git", tag = "v0.8.2" }
+cattrs = { git = "https://github.com/python-attrs/cattrs", rev = "39a4d6ebe1ab2113d9aeda28b82ed18f90ab5b53" }
+deep_gemm = { git = "https://github.com/deepseek-ai/DeepGEMM", tag = "v2.1.1.post3" }
+flash-attn = { git = "https://github.com/Dao-AILab/flash-attention", rev = "8d3a3b80d4758ebde5a867c50d24d4351443cf2b" }
+flash-attn-4 = { git = "https://github.com/Dao-AILab/flash-attention.git", subdirectory = "flash_attn/cute", rev = "8d3a3b80d4758ebde5a867c50d24d4351443cf2b" }
+flash-attn-3 = { git = "https://github.com/Dao-AILab/flash-attention.git", subdirectory = "hopper", rev = "8d3a3b80d4758ebde5a867c50d24d4351443cf2b" }
+sonic-moe = { git = "https://github.com/Dao-AILab/sonic-moe.git", rev = "7396f3e604827d8186c2e16e64b28ee33d3defd0" }
+flash-linear-attention = { git = "https://github.com/fla-org/flash-linear-attention.git", rev = "8ee22533ff59170c9085211bf415b5401a71bd30" }
+flash-qla = { git = "https://github.com/QwenLM/FlashQLA.git", rev = "821fd9d37ede18fdc2a4e707fefe3770bfc32e58" }
+deep-ep = { git = "https://github.com/deepseek-ai/DeepEP.git", rev = "d28bd676c2120573c9f1425f0c16c39faa4117e6" }
+torchdata = { url = "https://download.pytorch.org/whl/nightly/cpu/torchdata-0.12.0.dev20260803%2Bcpu-py3-none-any.whl" }
+transformer-engine = { git = "https://github.com/NVIDIA/TransformerEngine.git", rev = "4220403e831d29e93868f7793693ea83f6b8b05b" }
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+quartet2 = { git = "https://github.com/GodOfNothing/Quartet-II", subdirectory = "kernels", rev = "fd533acc074b4e2404c4d20eb3d16419c0b25d3d" }
+fake-fsdp = { workspace = true }
+yccl = { workspace = true }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+source-exclude = [
+    "**/a.yaml",
+    "**/README.md",
+    "**/pipeline_parallel/**/*.md",
+]

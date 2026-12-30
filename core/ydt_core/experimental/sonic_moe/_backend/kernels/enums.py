@@ -1,0 +1,36 @@
+# ********************************************************************************
+# Copyright (c) 2025, Wentao Guo, Mayank Mishra, Xinle Cheng, Ion Stoica, Tri Dao
+# Modified by YANDEX LLC.
+# ********************************************************************************
+# mypy: disable-error-code="no-untyped-def"
+
+from enum import Enum
+
+LIBRARY_NAME = "ydt_sonic_moe"
+TENSORMAP = "tensormap"
+
+
+class KernelBackendMoE(Enum):
+    scattermoe = "scattermoe"
+    torch = "torch"
+    sonicmoe = "sonicmoe"
+    sonicmoe_fp8 = "sonicmoe_fp8"
+
+
+class ActivationType(Enum):
+    SWIGLU = "swiglu"
+    GEGLU = "geglu"
+    REGLU = "reglu"
+
+    RELU_SQ = "relu_sq"
+    RELU = "relu"
+    GELU = "gelu"
+    SILU = "silu"
+
+
+def is_glu(activation_type: ActivationType):
+    return activation_type in [
+        ActivationType.SWIGLU,
+        ActivationType.REGLU,
+        ActivationType.GEGLU,
+    ]

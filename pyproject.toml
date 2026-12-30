@@ -1,0 +1,46 @@
+[tool.uv.workspace]
+members = ["core", "fake-fsdp", "rl", "yccl"]
+exclude = ["verl"]
+
+[tool.uv.sources]
+ya-fsdp = { git = "https://github.com/yandex/YaFSDP", rev = "758eb0c7e60131b8c6d2e3bfa44833b49006b060" }
+
+[tool.uv.extra-build-variables]
+adan = { TORCH_CUDA_ARCH_LIST = "8.0;9.0;10.0;10.3", FORCE_CUDA = "1" }
+deep-ep = { TORCH_CUDA_ARCH_LIST = "9.0;10.0;10.3" }
+flash-attn = { MAX_JOBS = "10", FLASH_ATTENTION_FORCE_BUILD = "TRUE" }
+flash-attn-3 = { MAX_JOBS = "10", FLASH_ATTENTION_DISABLE_SM80 = "TRUE", TORCH_CUDA_ARCH_LIST = "9.0" }
+flash-attn-4 = { MAX_JOBS = "10", TORCH_CUDA_ARCH_LIST = "9.0;10.0" }
+transformer-engine = { MAX_JOBS = "20", NVTE_CUDA_ARCHS = "80;90;100", NVTE_FRAMEWORK = "pytorch" }
+
+[tool.uv]
+no-build-isolation-package = [
+    "adan",
+    "deep_gemm",
+    "deep-ep",
+    "flash-attn-3",
+    "flash-attn-4",
+    "flash-attn",
+    "flash-linear-attention",
+    "flash-qla",
+    "quack-kernels",
+    "torchaudio",
+    "torchvision",
+    "transformer-engine",
+    "transformers",
+    "yccl",
+]
+
+[[tool.uv.dependency-metadata]]
+name = "deep-ep"
+version = "1.2.1+d28bd67"
+requires-dist = ["nvidia-ml-py"]
+
+[[tool.uv.dependency-metadata]]
+name = "flash-qla"
+version = "0.1.2+821fd9d"
+requires-dist = [
+    "torch>=2.8",
+    "tilelang==0.1.13",
+    "apache-tvm-ffi>=0.1.9,<0.2",
+]

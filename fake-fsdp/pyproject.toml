@@ -1,0 +1,22 @@
+[project]
+name = "fake-fsdp"
+version = "0.1.0"
+description = "Synthetic FSDP profiling with real local optimizer shards"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = ["torch", "ya-fsdp", "ninja"]
+
+[build-system]
+requires = ["uv_build>=0.9.15,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
