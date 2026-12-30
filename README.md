@@ -14,6 +14,19 @@ and integrates with VERL through an [optional plugin](verl/README.md).
 Run five steps of [Qwen3.5-MoE-debug](examples/single_gpu/train.yaml)
 on one GPU using synthetic data.
 
+Pull the prebuilt image from [GitHub Container Registry](https://github.com/orgs/yandex/packages/container/package/ydt).
+The package is private. Sign in with an account that has read access.
+
+```bash
+docker login ghcr.io
+docker pull ghcr.io/yandex/ydt:0.79
+docker run --rm --gpus device=0 ghcr.io/yandex/ydt:0.79 examples/single_gpu/run.sh
+```
+
+Use `ghcr.io/yandex/ydt:latest` for the latest published image.
+
+Alternatively, build and run the image locally from the repository root.
+
 ```bash
 docker build -t ydt .
 docker run --rm --gpus device=0 ydt examples/single_gpu/run.sh
