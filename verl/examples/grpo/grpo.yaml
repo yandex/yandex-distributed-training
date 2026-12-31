@@ -1,0 +1,124 @@
+defaults:
+  - ppo_trainer
+  - ydt_backend
+  - _self_
+
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+    - pkg://ydt_verl.config
+  run:
+    dir: ${run_dir}
+  job:
+    # VERL passes nested runtime_env values to Ray without resolving interpolations.
+    env_set:
+      VERL_FILE_LOGGER_PATH: ${hydra.runtime.output_dir}/metrics.jsonl
+
+input_dir: ???
+run_dir: ???
+
+actor_rollout_ref:
+  model:
+    path: ${input_dir}/model
+    enable_gradient_checkpointing: false
+  actor:
+    ppo_mini_batch_size: ${data.train_batch_size}
+    use_torch_compile: false
+    use_kl_loss: false
+    kl_loss_coef: 0.01
+    kl_loss_type: low_var_kl
+    engine:
+      runtime:
+        fused_lm_head_impl: fused_entropy
+        actor:
+          optimizations:
+            parallelism:
+              fsdp:
+                type: FSDP2
+                mp_policy:
+                  param_dtype: bfloat16
+                  reduce_dtype: float32
+                yccl: false
+              cp: null
+              ep: null
+            permute_impl: torch
+          microbatch:
+            max_samples: 2
+          optimizer:
+            type: AdamW
+            lr: 1.0e-6
+            weight_decay: 0.0
+            implementation: fused
+          scheduler:
+            warmup_steps: 0
+            warmup_ratio: null
+          max_grad_norm: 1.0
+          parameter_offload: false
+          optimizer_offload: false
+  rollout:
+    name: vllm
+    n: 4
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.25
+    max_model_len: 1024
+    max_num_seqs: 8
+    max_num_batched_tokens: 1024
+    enforce_eager: true
+    enable_prefix_caching: ${actor_rollout_ref.rollout.enable_rollout_routing_replay}
+    agent:
+      num_workers: 1
+    engine_kwargs:
+      vllm:
+        attention_config:
+          backend: FLASH_ATTN
+        kernel_config:
+          enable_flashinfer_autotune: false
+
+data:
+  train_files: ${input_dir}/train.parquet
+  val_files: ${input_dir}/val.parquet
+  train_batch_size: 8
+  gen_batch_size: ${data.train_batch_size}
+  max_prompt_length: 512
+  max_response_length: 512
+  apply_chat_template_kwargs:
+    enable_thinking: false
+  dataloader_num_workers: 0
+  shuffle: false
+  return_multi_modal_inputs: false
+
+algorithm:
+  adv_estimator: grpo
+
+reward:
+  num_workers: 1
+
+transfer_queue:
+  backend:
+    SimpleStorage:
+      num_data_storage_units: 1
+
+trainer:
+  total_training_steps: 3
+  save_freq: -1
+  n_gpus_per_node: 2
+  nnodes: 1
+  logger: [console, file]
+  val_before_train: false
+  resume_mode: disable
+  default_local_dir: ${run_dir}/checkpoints
+  rollout_data_dir: ${run_dir}/rollouts
+
+ray_kwargs:
+  ray_init:
+    address: local
+    num_cpus: 16
+    num_gpus: ${trainer.n_gpus_per_node}
+    include_dashboard: false
+    object_store_memory: 536870912
+    _temp_dir: ${run_dir}/ray
+    runtime_env:
+      env_vars:
+        VLLM_USE_FLASHINFER_SAMPLER: '0'
+        VLLM_WORKER_MULTIPROC_METHOD: spawn
+        OMP_NUM_THREADS: '2'
